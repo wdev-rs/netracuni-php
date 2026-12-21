@@ -21,7 +21,7 @@ class NetRacuniClient
     /**
      * @param $token
      */
-    public function __construct($token)
+    public function __construct($token, $headers = [])
     {
         $this->token = $token;
         $this->client = new Client();
@@ -35,6 +35,10 @@ class NetRacuniClient
             'Accept' => 'application/json',
             'Content-Type' => 'application/json'
         ];
+
+        if (!empty($headers)) {
+            $this->headers = array_merge($headers, $this->headers);
+        }
     }
 
     public function fake(): \Mockery\MockInterface

@@ -29,6 +29,11 @@ When you have the token, you can start the integration by creating an instance o
 ```php
 $netRacuni = new WdevRs\NetRacuniPhp\NetRacuniClient('net_racuni_staging_************************************************');
 ```
+You can add custom header to every request by passing $headers array to the constructor
+
+```php
+$netRacuni = new NetRacuniClient('net_racuni_staging_************************************************', ['X-Requested-From' => 'My integration']);
+```
 
 ### Using sandbox or production
 

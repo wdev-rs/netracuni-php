@@ -2,6 +2,7 @@
 
 namespace WdevRs\NetRacuniPhp\Tests;
 
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use WdevRs\NetRacuniPhp\InvoiceResponse;
@@ -78,5 +79,42 @@ class NetRacuniClientTest extends TestCase
 
         $this->assertEquals('https://example.com/invoice.pdf', $result->getInvoicePdfUrl());
         $this->assertEquals(['test'], $result->getInvoice());
+    }
+
+    /**
+     * @return void
+     *
+     * @covers \WdevRs\NetRacuniPhp\NetRacuniClient::ping
+     */
+    public function testSendsCustomHeaders()
+    {
+        $netRacuni = new NetRacuniClient('token', ['X-Requested-From' => 'NetRacuniForWooCommerce']);
+        $mock = $netRacuni->fake();
+        $mock->shouldReceive('send')->once()->andReturnUsing(function (Request $request) {
+            $this->assertSame('NetRacuniForWooCommerce', $request->getHeaderLine('X-Requested-From'));
+            $this->assertSame('Bearer token', $request->getHeaderLine('Authorization'));
+
+            return new Response(200, [], json_encode('Ok'));
+        });
+
+        $this->assertTrue($netRacuni->ping());
+    }
+
+    /**
+     * @return void
+     *
+     * @covers \WdevRs\NetRacuniPhp\NetRacuniClient::ping
+     */
+    public function testCannotOverrideBuiltInHeaders()
+    {
+        $netRacuni = new NetRacuniClient('MyToken', ['Authorization' => 'This is not accepted']);
+        $mock = $netRacuni->fake();
+        $mock->shouldReceive('send')->once()->andReturnUsing(function (Request $request) {
+            $this->assertSame('Bearer MyToken', $request->getHeaderLine('Authorization'));
+
+            return new Response(200, [], json_encode('Ok'));
+        });
+
+        $this->assertTrue($netRacuni->ping());
     }
 }
